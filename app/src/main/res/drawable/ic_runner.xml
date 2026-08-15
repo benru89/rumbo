@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Running figure, drawn as stroked paths rather than a filled silhouette: round caps and joins
+  give the limbs their shape for a fraction of the path data, and it stays crisp at any size.
+  Coordinates sit inside the adaptive-icon safe zone (the inner 72 of 108), so no launcher mask
+  can clip a hand or a foot.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- head -->
+    <path
+        android:fillColor="#04160C"
+        android:pathData="M65,26 m-9.5,0 a9.5,9.5 0 1,0 19,0 a9.5,9.5 0 1,0 -19,0" />
+
+    <!-- torso -->
+    <path
+        android:strokeColor="#04160C"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M63,38 L50,61" />
+
+    <!-- rear arm, swept back -->
+    <path
+        android:strokeColor="#04160C"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M59,44 L44,47 L37,37" />
+
+    <!-- front arm, driving forward -->
+    <path
+        android:strokeColor="#04160C"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M57,47 L72,54 L78,43" />
+
+    <!-- front leg, knee up -->
+    <path
+        android:strokeColor="#04160C"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M50,61 L66,69 L68,86" />
+
+    <!-- rear leg, extended behind -->
+    <path
+        android:strokeColor="#04160C"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M50,61 L35,72 L23,68" />
+</vector>

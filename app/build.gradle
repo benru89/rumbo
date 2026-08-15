@@ -1,0 +1,67 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// Signing config lives outside the project (~/.config/gnss-diag) so no key or password can
+// ever end up in the source tree or in a shared copy of this directory.
+def keystorePropsFile = file("${System.getProperty('user.home')}/.config/gnss-diag/keystore.properties")
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+android {
+    namespace 'com.rubfer.rumbo'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.rubfer.rumbo"
+        minSdk 26          // Wear OS 2 (your watch reports API 28 / Android 9)
+        targetSdk 28       // Android 9 — stay on the pre-Q location permission model
+        versionCode 7
+        versionName "1.6"
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreProps['storeFile']) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            // Left off deliberately: the MCU bridge writes a binder parcel by hand and the
+            // whole app is under 3 MB, so shrinking buys nothing and risks a subtle break.
+            minifyEnabled false
+            signingConfig keystoreProps['storeFile'] ? signingConfigs.release : null
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    lint {
+        // targetSdk 28 is deliberate; don't fail the build over it
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.wear:wear:1.3.0'
+    implementation 'androidx.viewpager:viewpager:1.0.0'
+}

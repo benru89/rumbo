@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Post-run summary, shown over everything else. Scrollable on purpose: unlike the live stats
+  page (which must never scroll mid-run) this is read standing still, and there is more here
+  than fits a 454px circle.
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:visibility="gone"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingTop="30dp"
+        android:paddingBottom="26dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp">
+
+        <TextView
+            android:id="@+id/sum_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="10sp"
+            android:letterSpacing="0.1"
+            android:textColor="@color/text_dim"
+            android:text="RUN COMPLETE" />
+
+        <TextView
+            android:id="@+id/sum_distance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textSize="44sp"
+            android:includeFontPadding="false"
+            android:textColor="@color/text_primary"
+            android:text="0.00" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-3dp"
+            android:textSize="10sp"
+            android:letterSpacing="0.18"
+            android:textColor="@color/text_dim"
+            android:text="KILOMETRES" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="start">
+                <TextView
+                    android:id="@+id/sum_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="22sp"
+                    android:textColor="@color/text_primary"
+                    android:text="0:00" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.12"
+                    android:textColor="@color/text_dim"
+                    android:text="TIME" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="end">
+                <TextView
+                    android:id="@+id/sum_pace"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="22sp"
+                    android:textColor="@color/text_primary"
+                    android:text="--:--" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.12"
+                    android:textColor="@color/text_dim"
+                    android:text="PACE /KM" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/sum_hr"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:gravity="start"
+                android:textSize="15sp"
+                android:textColor="@color/hr"
+                android:text="♥ --" />
+
+            <TextView
+                android:id="@+id/sum_hrmax"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:textSize="15sp"
+                android:textColor="@color/text_dim"
+                android:text="max --" />
+        </LinearLayout>
+
+        <!-- Inset: this row sits low enough that the round bezel cuts the full width. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/sum_up"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:gravity="start"
+                android:textSize="15sp"
+                android:textColor="@color/text_dim"
+                android:text="↑ -- m" />
+
+            <TextView
+                android:id="@+id/sum_down"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:textSize="15sp"
+                android:textColor="@color/text_dim"
+                android:text="↓ -- m" />
+        </LinearLayout>
+
+        <com.rubfer.rumbo.TrackView
+            android:id="@+id/sum_map"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/sum_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="10sp"
+            android:gravity="center"
+            android:textColor="@color/text_dim"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/sum_upload"
+            android:layout_width="160dp"
+            android:layout_height="38dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/btn_primary"
+            android:textColor="#FF000000"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:stateListAnimator="@null"
+            android:padding="0dp"
+            android:text="UPLOAD" />
+
+        <Button
+            android:id="@+id/sum_done"
+            android:layout_width="124dp"
+            android:layout_height="38dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/btn_secondary"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:stateListAnimator="@null"
+            android:padding="0dp"
+            android:text="DONE" />
+    </LinearLayout>
+</ScrollView>

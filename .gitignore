@@ -1,0 +1,31 @@
+# Build output
+app/build/
+build/
+.gradle/
+dist/
+
+# Local machine config — contains absolute SDK paths
+local.properties
+
+# Python venv for the Garmin helper scripts
+.venv-garmin/
+
+# Recorded runs and pulled device logs: real GPS tracks, never commit these
+logs/
+*.gpx
+*.tcx
+*.fit
+*.elev
+events-*.log
+
+# Credentials. The Garmin tokens live in ~/.config/gnss-diag, but be paranoid.
+garmin.json
+garmin-watch.json
+strava.json
+*.jks
+*.keystore
+keystore.properties
+
+# Personal working notes
+TOMORROW.md
+migrate-backup/

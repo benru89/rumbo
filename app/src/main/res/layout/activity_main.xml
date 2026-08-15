@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <androidx.viewpager.widget.ViewPager
+        android:id="@+id/pager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/dots"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="6dp"
+        android:orientation="horizontal" />
+
+    <include
+        android:id="@+id/summary"
+        layout="@layout/overlay_summary" />
+
+    <include
+        android:id="@+id/garmin"
+        layout="@layout/overlay_garmin" />
+
+    <include
+        android:id="@+id/altitude"
+        layout="@layout/overlay_altitude" />
+</FrameLayout>

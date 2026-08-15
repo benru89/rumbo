@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@color/bg"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:textSize="10sp"
+        android:letterSpacing="0.15"
+        android:textColor="@color/text_dim"
+        android:text="SETTINGS" />
+
+
+
+    <Button
+        android:id="@+id/btn_alt"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/btn_secondary"
+        android:textColor="@color/text_primary"
+        android:textSize="11sp"
+        android:stateListAnimator="@null"
+        android:padding="0dp"
+        android:text="Calibrate altitude" />
+
+    <Button
+        android:id="@+id/btn_garmin"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/btn_secondary"
+        android:textColor="@color/text_primary"
+        android:textSize="11sp"
+        android:stateListAnimator="@null"
+        android:padding="0dp"
+        android:text="Connect to Garmin" />
+
+    <Button
+        android:id="@+id/btn_web"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/btn_secondary"
+        android:textColor="@color/text_primary"
+        android:textSize="11sp"
+        android:stateListAnimator="@null"
+        android:padding="0dp"
+        android:text="Companion server" />
+
+    <Button
+        android:id="@+id/btn_close"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/btn_secondary"
+        android:textColor="@color/text_primary"
+        android:textSize="11sp"
+        android:stateListAnimator="@null"
+        android:padding="0dp"
+        android:text="Close app" />
+
+    <TextView
+        android:id="@+id/tv_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/card"
+        android:padding="6dp"
+        android:textSize="9sp"
+        android:textColor="@color/text_dim"
+        android:visibility="gone" />
+</LinearLayout>

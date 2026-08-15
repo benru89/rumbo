@@ -95,7 +95,7 @@ WATCH=<watch-ip>:5555 ./run.sh  # build, install, tail the log
 Release builds are signed from `~/.config/gnss-diag/keystore.properties`. Without that file the
 release build is unsigned and only debug builds work, which is fine for development.
 
-## Helper scripts
+## If the watch cannot sign in to Garmin
 
 Optional, for signing in to garmin from a PC instead of the watch (only needed once):
 

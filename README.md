@@ -16,9 +16,8 @@ https://www.reddit.com/r/TicWatch/s/XZBGb0ylMW
 
 ## The chip was fine all along
 
-For months I was sure the GPS in my TicWatch was dying. Leave the phone at home, go for a run,
-and the stock app would sit on *Preparing* until I gave up. Google Fit did the same. Every forum
-thread said reboot, clear data, factory reset. I did all three, more than once.
+Leave the phone at home, go for a run, and the stock app would sit on *Preparing* until I gave up.
+Google Fit did the same. Every forum thread said reboot, clear data, factory reset. 
 
 Before buying a new watch I wrote a small app to look at the raw satellite data. The numbers were
 not what I expected: **9.4 seconds to first fix, twenty-something satellites, 40 dB-Hz, six metres
@@ -64,14 +63,8 @@ Strava's upload API answers this to anyone without a paid API tier:
 ```
 403 - Application / Status / Inactive
 ```
-
-Login works, tokens are issued, uploads are refused. Garmin Connect takes activity files for free,
-and if you link Strava inside Garmin's settings it forwards new activities automatically. So the
-watch signs in to Garmin, converts the run to TCX (heart rate survives that; it usually gets
-dropped when Garmin imports a GPX) and uploads it there.
-
-Upload is a button on the summary screen, not automatic. Runs finish outdoors where there is no
-Wi-Fi, so an automatic attempt would fail almost every time.
+Garmin Connect takes activity files for free, and if you link Strava inside Garmin's settings it forwards new activities automatically.
+So the watch signs in to Garmin, converts the run to TCX and uploads it there. Upload is a button on the summary screen.
 
 Garmin's endpoint is not a documented API. It is the same one every open source Garmin tool uses,
 and it could stop working one day.
@@ -85,7 +78,8 @@ adb connect <watch-ip>:5555
 adb install rumbo-<version>.apk
 ```
 
-The watch needs Developer options with **ADB debugging** and **Debug over Wi-Fi** enabled.
+The watch needs Developer options with **ADB debugging** and **Debug over Wi-Fi** enabled to install it. Disable it again afterwards. 
+You can use other helper apps to install apks if you are not familiar with adb.
 
 Then on the watch: **Settings → Connect to Garmin**, and make sure Strava is linked in Garmin
 Connect → Settings → Connected Apps.
@@ -103,14 +97,11 @@ release build is unsigned and only debug builds work, which is fine for developm
 
 ## Helper scripts
 
-Optional, for uploading from a PC instead of the watch:
+Optional, for signing in to garmin from a PC instead of the watch (only needed once):
 
 ```bash
 ./push-garmin-config.sh <watch-ip>:5555   # sign in on the PC, push tokens to the watch
-./upload-to-strava --latest <watch-ip>:8080   # pull the newest run and upload it
 ```
-
-They need `garminconnect` from PyPI; the scripts create the virtualenv themselves.
 
 ## What it does not do
 
@@ -118,7 +109,7 @@ They need `garminconnect` from PyPI; the scripts create the virtualenv themselve
 - The low-power screen only works on this watch. It uses a private Mobvoi service, and anywhere
   else it simply will not connect, and the app carries on without it.
 - Newer Wear OS versions fixed the fused location bug, so on a modern watch none of this is
-  necessary.
+  presumably necessary.
 
 ## Technical
 

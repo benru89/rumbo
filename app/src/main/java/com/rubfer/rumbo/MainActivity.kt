@@ -125,8 +125,10 @@ class MainActivity : Activity() {
             null
         )
         statsPage.findViewById<View>(R.id.stats_stack).setOnClickListener {
-            rotation = (rotation + 1) % 4
-            render()
+            if (GnssService.snapshot.running) {
+                rotation = (rotation + 1) % 4
+                render()
+            }
         }
         sportChip = statsPage.findViewById(R.id.btn_sport)
         sportChip.setOnClickListener { showSportPicker() }
@@ -389,20 +391,15 @@ class MainActivity : Activity() {
      * The sport picker, rebuilt each time it opens so the current sport is always the highlighted
      * row. Rows come from [Sport.values], so a new sport is one enum entry and no UI work.
      *
-     * The choice is locked while recording: the GPX header, the TCX activity type and the MCU
-     * workout type are all written at START, and changing any of them halfway through would
-     * produce a file that disagrees with itself.
+     * Unreachable while recording, by construction: the button that opens it is the pace slot,
+     * which the pace itself occupies from START onwards. That is deliberate — the GPX header,
+     * the TCX activity type and the MCU workout type are all written at START, and changing any
+     * of them halfway through would produce a file that disagrees with itself.
      */
     private fun showSportPicker() {
-        val running = GnssService.snapshot.running
         val current = Sport.current(this)
         val list = sportPane.findViewById<LinearLayout>(R.id.sport_list)
         list.removeAllViews()
-
-        sportPane.findViewById<TextView>(R.id.sport_note).apply {
-            text = "Finish the run to change sport"
-            visibility = if (running) View.VISIBLE else View.GONE
-        }
 
         for (sport in Sport.values()) {
             val row = Button(this).apply {
@@ -412,7 +409,6 @@ class MainActivity : Activity() {
                 setPadding(0, 0, 0, 0)
                 stateListAnimator = null
                 gravity = Gravity.CENTER
-                isEnabled = !running
                 if (sport == current) {
                     setBackgroundResource(R.drawable.btn_sport)
                     setTextColor(getColor(R.color.accent))
@@ -653,10 +649,14 @@ class MainActivity : Activity() {
         status.setTextColor(getColor(colour))
 
         val sport = Sport.current(this)
-        sportChip.text = sport.label
-        // Locked mid-run, and dimmed so the lock is visible before it is tapped.
-        sportChip.isEnabled = !s.running
-        sportChip.alpha = if (s.running) 0.45f else 1f
+        // The sport button and the pace share the centre slot: the button before a run, the pace
+        // during one. INVISIBLE rather than GONE, so the slot keeps its height and the numbers
+        // above and below it never move.
+        sportChip.text = "${sport.title} ▾"
+        sportChip.visibility = if (s.running) View.GONE else View.VISIBLE
+        val paceVisibility = if (s.running) View.VISIBLE else View.INVISIBLE
+        slotValue[1].visibility = paceVisibility
+        slotUnit[1]?.visibility = paceVisibility
 
         // elapsedSec also ticks during standby (it's time-since-GNSS-started); a clock
         // counting up before you press START reads as a run already underway.

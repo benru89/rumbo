@@ -634,10 +634,13 @@ class MainActivity : Activity() {
             !s.running && s.standby && s.usedInFix >= 4 -> "$accTxt · settling" to R.color.warn
             !s.running && s.standby && s.usedInFix > 0 ->
                 "acquiring · ${s.usedInFix} sats" to R.color.warn
+            !s.running && s.standby && s.visible > 0 ->
+                "searching · ${s.visible} in view" to R.color.danger
             !s.running && s.standby -> "searching…" to R.color.danger
             // Say so, rather than showing a confident "ready" over a receiver that's off.
             !s.running && s.gpsPaused -> "GPS paused · tap START" to R.color.text_dim
             !s.running -> "ready" to R.color.text_dim
+            s.usedInFix == 0 && s.visible > 0 -> "searching · ${s.visible} in view" to R.color.danger
             s.usedInFix == 0 -> "searching…" to R.color.danger
             s.usedInFix < 4 -> "acquiring · ${s.usedInFix} sats" to R.color.warn
             s.trackPoints == 0 && acc > GnssService.FIRST_POINT_ACCURACY_M ->

@@ -118,10 +118,10 @@ class MainActivity : Activity() {
             statsPage.findViewById(R.id.tv_line)
         )
         // The dim line carries its unit inline, so it has no separate view.
-        slotUnit = listOf(
-            statsPage.findViewById(R.id.tv_top_unit),
-            statsPage.findViewById(R.id.tv_big_unit),
-            statsPage.findViewById(R.id.tv_below_unit),
+        slotUnit = listOf<TextView?>(
+            statsPage.findViewById<TextView>(R.id.tv_top_unit),
+            statsPage.findViewById<TextView>(R.id.tv_big_unit),
+            statsPage.findViewById<TextView>(R.id.tv_below_unit),
             null
         )
         statsPage.findViewById<View>(R.id.stats_stack).setOnClickListener {

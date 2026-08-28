@@ -25,7 +25,7 @@ object TcxWriter {
             .apply { timeZone = TimeZone.getTimeZone("UTC") }
 
     /** @return the written .tcx file, or null if the run has nothing worth uploading. */
-    fun fromGpx(gpx: File, sport: String = "Running"): File? {
+    fun fromGpx(gpx: File, sport: Sport = RunStore.summary(gpx).sport): File? {
         val pts = RunStore.points(gpx).filter { it.timeMs > 0 }
         if (pts.size < 2) return null
 
@@ -51,7 +51,7 @@ object TcxWriter {
         sb.append("xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" ")
         sb.append("xsi:schemaLocation=\"http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2 ")
         sb.append("http://www.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd\">\n")
-        sb.append(" <Activities>\n  <Activity Sport=\"$sport\">\n")
+        sb.append(" <Activities>\n  <Activity Sport=\"${sport.tcxSport}\">\n")
         sb.append("   <Id>$start</Id>\n")
         sb.append("   <Lap StartTime=\"$start\">\n")
         sb.append("    <TotalTimeSeconds>$elapsedSec</TotalTimeSeconds>\n")

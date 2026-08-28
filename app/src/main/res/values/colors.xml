@@ -7,6 +7,8 @@
     <color name="text_dim">#FF8A9099</color>
     <color name="accent">#FF3DDC84</color>
     <color name="accent_dark">#FF14351F</color>
+    <!-- chip and picker outlines: accent at a fraction of its brightness -->
+    <color name="accent_line">#FF1F5A34</color>
     <color name="warn">#FFFFB020</color>
     <color name="danger">#FFFF5252</color>
     <color name="hr">#FFFF6B81</color>

@@ -28,4 +28,8 @@
     <include
         android:id="@+id/altitude"
         layout="@layout/overlay_altitude" />
+
+    <include
+        android:id="@+id/sport"
+        layout="@layout/overlay_sport" />
 </FrameLayout>

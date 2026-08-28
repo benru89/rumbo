@@ -33,7 +33,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="13dp"
+        android:layout_marginTop="8dp"
         android:background="@drawable/btn_sport"
         android:minWidth="0dp"
         android:minHeight="0dp"
@@ -41,7 +41,7 @@
         android:paddingEnd="9dp"
         android:paddingTop="3dp"
         android:paddingBottom="3dp"
-        android:textSize="10sp"
+        android:textSize="11sp"
         android:letterSpacing="0.10"
         android:textColor="@color/accent"
         android:stateListAnimator="@null"
@@ -52,7 +52,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="33dp"
+        android:layout_marginTop="48dp"
         android:orientation="vertical"
         android:gravity="center_horizontal"
         android:clickable="true"
@@ -68,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:layout_centerHorizontal="true"
                 android:includeFontPadding="false"
-                android:textSize="19sp"
+                android:textSize="24sp"
                 android:textColor="@color/text_dim"
                 android:text="0.00" />
             <TextView
@@ -78,7 +78,7 @@
                 android:layout_alignBaseline="@id/tv_top"
                 android:id="@+id/tv_top_unit"
                 android:layout_marginStart="4dp"
-                android:textSize="8sp"
+                android:textSize="9sp"
                 android:textColor="@color/text_dim"
                 android:text="km" />
         </RelativeLayout>
@@ -94,7 +94,7 @@
                 android:layout_height="wrap_content"
                 android:layout_centerHorizontal="true"
                 android:includeFontPadding="false"
-                android:textSize="50sp"
+                android:textSize="66sp"
                 android:textColor="@color/text_primary"
                 android:text="--:--" />
             <TextView
@@ -103,8 +103,8 @@
                 android:layout_height="wrap_content"
                 android:layout_toEndOf="@id/tv_big"
                 android:layout_alignBaseline="@id/tv_big"
-                android:layout_marginStart="4dp"
-                android:textSize="10sp"
+                android:layout_marginStart="5dp"
+                android:textSize="11sp"
                 android:textColor="@color/text_dim"
                 android:text="/km" />
         </RelativeLayout>
@@ -120,7 +120,7 @@
                 android:layout_height="wrap_content"
                 android:layout_centerHorizontal="true"
                 android:includeFontPadding="false"
-                android:textSize="19sp"
+                android:textSize="24sp"
                 android:textColor="@color/text_primary"
                 android:text="0:00" />
             <TextView
@@ -130,7 +130,7 @@
                 android:layout_toEndOf="@id/tv_below"
                 android:layout_alignBaseline="@id/tv_below"
                 android:layout_marginStart="4dp"
-                android:textSize="8sp"
+                android:textSize="9sp"
                 android:textColor="@color/text_dim"
                 android:text="" />
         </RelativeLayout>
@@ -144,33 +144,36 @@
                 android:id="@+id/tv_line"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="10sp"
+                android:textSize="13sp"
                 android:textColor="@color/hr"
                 android:text="♥ --" />
             <TextView
                 android:id="@+id/tv_alt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:textSize="10sp"
+                android:layout_marginStart="24dp"
+                android:textSize="13sp"
                 android:textColor="@color/text_dim"
                 android:text="▲ --" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Accuracy sits just above the button: it is what decides whether to press it yet. -->
+    <!--
+      Accuracy rides at the top under the sport chip rather than above the button. It is read
+      once, before starting; the numbers are read for the next hour, so they get the middle.
+    -->
     <TextView
         android:id="@+id/tv_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="45dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="31dp"
         android:background="@drawable/btn_secondary"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
         android:paddingTop="3dp"
         android:paddingBottom="3dp"
-        android:textSize="9sp"
+        android:textSize="10sp"
         android:textColor="@color/text_dim"
         android:text="ready" />
 
@@ -181,7 +184,7 @@
     -->
     <Button
         android:id="@+id/btn_start_stop"
-        android:layout_width="150dp"
+        android:layout_width="158dp"
         android:layout_height="42dp"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="-9dp"
@@ -189,7 +192,7 @@
         android:gravity="top|center_horizontal"
         android:paddingTop="6dp"
         android:textColor="#FF000000"
-        android:textSize="16sp"
+        android:textSize="17sp"
         android:textStyle="bold"
         android:stateListAnimator="@null"
         android:text="START" />

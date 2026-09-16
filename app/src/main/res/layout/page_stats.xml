@@ -1,153 +1,202 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Fixed height, no ScrollView: everything must fit one round screen.
+  The live stats page, laid out for a round screen rather than a rectangle.
 
-  paddingTop keeps the status pill below y≈26px — it's the widest element near the top, and a
-  long string like "acquiring · 12 sats" clips into the bezel any higher.
+  Distance and elapsed time live on the bezel as rings (see RingsView), which is what frees the
+  middle of the face for one big number. Everything is placed against the frame's edges, not
+  stacked in a column: on a 454px circle the corners are unusable and the widest line is the one
+  through the centre, so anything long belongs there.
+
+  Units hang off the right of their number, so the digits stay on the centre axis and line up
+  with each other whatever is currently in the slot.
+
+  The four number slots are positions, not metrics: tapping the middle rotates distance, pace,
+  time and heart rate one position along, so any of them can take the big centre. Sizes and
+  colours belong to the SLOT (heart rate keeps its own colour wherever it lands), which is why
+  the ids below are positional.
+
+  Never a ScrollView: this is read mid-stride and must not move under a thumb.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center_horizontal|top"
-    android:background="@color/bg"
-    android:paddingTop="14dp"
-    android:paddingStart="18dp"
-    android:paddingEnd="18dp">
+    android:background="@color/bg">
 
+    <com.rubfer.rumbo.RingsView
+        android:id="@+id/rings"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/stats_stack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="44dp"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:clickable="true"
+        android:focusable="true">
+
+        <!-- Slot 1: small, above the centre. Distance, until you tap. -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:id="@+id/tv_top"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerHorizontal="true"
+                android:includeFontPadding="false"
+                android:textSize="24sp"
+                android:textColor="@color/text_dim"
+                android:text="0.00" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/tv_top"
+                android:layout_alignBaseline="@id/tv_top"
+                android:id="@+id/tv_top_unit"
+                android:layout_marginStart="4dp"
+                android:textSize="9sp"
+                android:textColor="@color/text_dim"
+                android:text="km" />
+        </RelativeLayout>
+
+        <!-- Slot 2: the centre. Pace by default — or speed on a bike, where a 2:00 pace is nonsense. -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp">
+            <TextView
+                android:id="@+id/tv_big"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerHorizontal="true"
+                android:includeFontPadding="false"
+                android:textSize="66sp"
+                android:textColor="@color/text_primary"
+                android:text="--:--" />
+            <TextView
+                android:id="@+id/tv_big_unit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/tv_big"
+                android:layout_alignBaseline="@id/tv_big"
+                android:layout_marginStart="5dp"
+                android:textSize="11sp"
+                android:textColor="@color/text_dim"
+                android:text="/km" />
+
+            <!--
+              The sport, occupying the pace slot until there is a pace to show. Before a run that
+              slot is a row of dashes, which makes it the emptiest and most tappable spot on the
+              face; a chip at the top of a round screen is neither. It goes away at START and the
+              pace takes the space back, so nothing on screen moves.
+            -->
+            <Button
+                android:id="@+id/btn_sport"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:background="@drawable/btn_sport"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:textSize="21sp"
+                android:textColor="@color/accent"
+                android:stateListAnimator="@null"
+                android:text="Run ▾" />
+        </RelativeLayout>
+
+        <!-- Slot 3: small, below the centre. Total time, until you tap. -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp">
+            <TextView
+                android:id="@+id/tv_below"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerHorizontal="true"
+                android:includeFontPadding="false"
+                android:textSize="24sp"
+                android:textColor="@color/text_primary"
+                android:text="0:00" />
+            <TextView
+                android:id="@+id/tv_below_unit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/tv_below"
+                android:layout_alignBaseline="@id/tv_below"
+                android:layout_marginStart="4dp"
+                android:textSize="9sp"
+                android:textColor="@color/text_dim"
+                android:text="" />
+        </RelativeLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/tv_line"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textColor="@color/hr"
+                android:text="♥ --" />
+            <TextView
+                android:id="@+id/tv_alt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:textSize="13sp"
+                android:textColor="@color/text_dim"
+                android:text="▲ --" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!--
+      Accuracy rides at the top under the sport chip rather than above the button. It is read
+      once, before starting; the numbers are read for the next hour, so they get the middle.
+    -->
     <TextView
         android:id="@+id/tv_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="18dp"
         android:background="@drawable/btn_secondary"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
         android:paddingTop="3dp"
         android:paddingBottom="3dp"
-        android:textSize="11sp"
+        android:textSize="10sp"
         android:textColor="@color/text_dim"
         android:text="ready" />
 
-    <TextView
-        android:id="@+id/tv_distance"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:textSize="46sp"
-        android:includeFontPadding="false"
-        android:textColor="@color/text_primary"
-        android:text="0.00" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="-3dp"
-        android:textSize="10sp"
-        android:letterSpacing="0.18"
-        android:textColor="@color/text_dim"
-        android:text="KILOMETRES" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="start">
-            <TextView
-                android:id="@+id/tv_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="24sp"
-                android:textColor="@color/text_primary"
-                android:text="0:00" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="9sp"
-                android:letterSpacing="0.12"
-                android:textColor="@color/text_dim"
-                android:text="TIME" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="end">
-            <TextView
-                android:id="@+id/tv_pace"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="24sp"
-                android:textColor="@color/text_primary"
-                android:text="--:--" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="9sp"
-                android:letterSpacing="0.12"
-                android:textColor="@color/text_dim"
-                android:text="PACE /KM" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tv_hr"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:gravity="start"
-            android:textSize="15sp"
-            android:textColor="@color/hr"
-            android:text="♥ --" />
-
-        <TextView
-            android:id="@+id/tv_alt"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textSize="15sp"
-            android:textColor="@color/text_dim"
-            android:text="▲ --" />
-
-        <TextView
-            android:id="@+id/tv_sats"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:gravity="end"
-            android:textSize="15sp"
-            android:textColor="@color/text_dim"
-            android:text="◎ 0" />
-    </LinearLayout>
-
+    <!--
+      Hung 9dp below the screen on purpose: the round display crops the bottom of the button into
+      a cap that follows the bezel, which is both the widest target the shape allows and the only
+      way a 150dp button fits under everything else.
+    -->
     <Button
         android:id="@+id/btn_start_stop"
-        android:layout_width="124dp"
-        android:layout_height="38dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="9dp"
+        android:layout_width="158dp"
+        android:layout_height="42dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="-9dp"
         android:background="@drawable/btn_primary"
+        android:gravity="top|center_horizontal"
+        android:paddingTop="6dp"
         android:textColor="#FF000000"
-        android:textSize="15sp"
+        android:textSize="17sp"
         android:textStyle="bold"
         android:stateListAnimator="@null"
-        android:padding="0dp"
         android:text="START" />
-</LinearLayout>
+</FrameLayout>

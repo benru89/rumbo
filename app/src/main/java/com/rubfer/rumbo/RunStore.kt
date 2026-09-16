@@ -33,6 +33,8 @@ object RunStore {
         val avgHr: Int,
         val maxHr: Int,
         val sizeBytes: Long,
+        /** What was recorded — read back from the GPX `<type>`, so old runs read as [Sport.RUN]. */
+        val sport: Sport,
         /** Barometric metres climbed and dropped, or null if this run has no barometer data. */
         val ascentM: Int?,
         val descentM: Int?,
@@ -47,6 +49,7 @@ object RunStore {
     private val TIME = Regex("""<time>([^<]+)</time>""")
     private val HR = Regex("""<gpxtpx:hr>(\d+)</gpxtpx:hr>""")
     private val ELE = Regex("""<ele>([-\d.]+)</ele>""")
+    private val TYPE = Regex("""<type>([^<]+)</type>""")
 
     /** Sidecar holding the barometric climb totals: far better than anything GPS altitude gives. */
     fun elevationFile(gpx: File) = File(gpx.parentFile, "${gpx.name}.elev")
@@ -206,7 +209,8 @@ object RunStore {
         val first = pts.firstOrNull()
         val last = pts.lastOrNull()
         // A run killed mid-recording never gets its closing tag; still listable, just flagged.
-        val complete = runCatching { gpx.readText().contains("</gpx>") }.getOrDefault(false)
+        val text = runCatching { gpx.readText() }.getOrDefault("")
+        val complete = text.contains("</gpx>")
 
         return Summary(
             name = gpx.name,
@@ -218,6 +222,7 @@ object RunStore {
             avgHr = if (hrCount > 0) (hrSum / hrCount).toInt() else 0,
             maxHr = hrMax,
             sizeBytes = gpx.length(),
+            sport = Sport.byId(TYPE.find(text)?.groupValues?.get(1)),
             ascentM = ascent,
             descentM = descent,
             uploaded = uploadMarker(gpx).exists(),
@@ -278,4 +283,11 @@ object RunStore {
 
     fun fmtPace(secPerKm: Int): String =
         if (secPerKm <= 0) "—" else "%d:%02d /km".format(secPerKm / 60, secPerKm % 60)
+
+    fun fmtSpeed(secPerKm: Int): String =
+        if (secPerKm <= 0) "—" else "%.1f km/h".format(Locale.US, 3600.0 / secPerKm)
+
+    /** Pace on foot, speed on wheels: "5:11 /km" says nothing useful about a bike ride. */
+    fun fmtRate(sport: Sport, secPerKm: Int): String =
+        if (sport.paceBased) fmtPace(secPerKm) else fmtSpeed(secPerKm)
 }

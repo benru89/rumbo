@@ -205,6 +205,8 @@ class GnssService : Service() {
     }
 
     private var gpxFile: File? = null
+    /** The sport this session is recording; fixed at START so it can't change mid-run. */
+    private var sport: Sport = Sport.DEFAULT
     private var trackPoints = 0
     private var distanceMeters = 0.0
     private var prevFix: Location? = null
@@ -284,10 +286,29 @@ class GnssService : Service() {
         }
     }
 
-    /** Screen state is the prime suspect for mid-session degradation — log every transition. */
+    /**
+     * Log screen transitions and bring the workout back when the OLED wakes. The MCU owns the
+     * low-power display while the panel is off, but it cannot restore our Android task when the
+     * user wakes the watch.
+     */
     private val screenReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(c: android.content.Context?, i: Intent?) {
-            event("SCREEN ${if (i?.action == Intent.ACTION_SCREEN_ON) "ON" else "OFF"} at t=${elapsed()}s")
+            val screenOn = i?.action == Intent.ACTION_SCREEN_ON
+            event("SCREEN " + (if (screenOn) "ON" else "OFF") + " at t=" + elapsed() + "s")
+            if (screenOn && snapshot.running) {
+                // Let SystemUI finish switching away from the FSTN panel before raising our task.
+                handler.postDelayed({
+                    runCatching {
+                        startActivity(
+                            Intent(this@GnssService, MainActivity::class.java).addFlags(
+                                Intent.FLAG_ACTIVITY_NEW_TASK or
+                                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                            )
+                        )
+                    }.onFailure { event("Could not restore workout UI: " + it.message) }
+                }, 300)
+            }
         }
     }
 
@@ -494,6 +515,7 @@ class GnssService : Service() {
         }
         wakeLockAcquiredAt = SystemClock.elapsedRealtime()
 
+        sport = Sport.current(this)
         openLogs()
         openGpx()
         startedAt = SystemClock.elapsedRealtime()
@@ -519,6 +541,7 @@ class GnssService : Service() {
         })
 
         event("=== session start ===")
+        event("sport=${sport.id}")
         event("device=${Build.MANUFACTURER} ${Build.MODEL} sdk=${Build.VERSION.SDK_INT} (${Build.VERSION.RELEASE})")
         if (Build.VERSION.SDK_INT >= 28) {
             event("gnssHw=${lm.gnssHardwareModelName} gnssYear=${lm.gnssYearOfHardware}")
@@ -648,7 +671,7 @@ class GnssService : Service() {
         wl.acquire(2000)
         try {
             m.push(
-                type = McuBridge.TYPE_OUTDOOR_RUN,
+                type = sport.mcuType,
                 state = McuBridge.STATE_RUNNING,
                 heartRate = heartRate,
                 distanceKm = km.toFloat(),
@@ -739,7 +762,7 @@ class GnssService : Service() {
                 <?xml version="1.0" encoding="UTF-8"?>
                 <gpx version="1.1" creator="gnss-diag" xmlns="http://www.topografix.com/GPX/1/1"
                      xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">
-                 <trk><name>Run $tag</name><type>running</type><trkseg>
+                 <trk><name>${sport.title} $tag</name><type>${sport.id}</type><trkseg>
 
                 """.trimIndent() + "\n"
             )

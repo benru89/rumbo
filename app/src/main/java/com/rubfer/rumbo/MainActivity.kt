@@ -25,12 +25,18 @@ class MainActivity : Activity() {
     }
 
     private lateinit var status: TextView
-    private lateinit var distance: TextView
-    private lateinit var time: TextView
-    private lateinit var pace: TextView
-    private lateinit var hr: TextView
-    private lateinit var sats: TextView
     private lateinit var alt: TextView
+    private lateinit var sportChip: Button
+    private lateinit var rings: View
+
+    /**
+     * The four rotating slots, top to bottom: small, big, small, dim line. A tap on the stack
+     * moves every metric one slot along, so any of distance, pace, time and heart rate can take
+     * the centre without anything moving on screen.
+     */
+    private lateinit var slotValue: List<TextView>
+    private lateinit var slotUnit: List<TextView?>
+    private var rotation = 0
     private lateinit var note: TextView
     private lateinit var startStop: Button
     private lateinit var closeBtn: Button
@@ -43,6 +49,7 @@ class MainActivity : Activity() {
     private lateinit var summary: View
     private lateinit var garminPane: View
     private lateinit var altPane: View
+    private lateinit var sportPane: View
     private lateinit var runsList: LinearLayout
     private lateinit var runsPage: View
     private var summaryShown = false
@@ -55,8 +62,6 @@ class MainActivity : Activity() {
     private lateinit var mapPage: View
     private lateinit var settingsPage: View
     private lateinit var trackView: TrackView
-    private val dotViews = mutableListOf<View>()
-
     private val handler = Handler(Looper.getMainLooper())
 
     private val ticker = object : Runnable {
@@ -99,15 +104,30 @@ class MainActivity : Activity() {
         }
         // Open on stats, not on page 0.
         pager.currentItem = PAGE_STATS
-        buildDots(pager)
-
         status = statsPage.findViewById(R.id.tv_status)
-        distance = statsPage.findViewById(R.id.tv_distance)
-        time = statsPage.findViewById(R.id.tv_time)
-        pace = statsPage.findViewById(R.id.tv_pace)
-        hr = statsPage.findViewById(R.id.tv_hr)
-        sats = statsPage.findViewById(R.id.tv_sats)
         alt = statsPage.findViewById(R.id.tv_alt)
+        rings = statsPage.findViewById(R.id.rings)
+        slotValue = listOf(
+            statsPage.findViewById(R.id.tv_top),
+            statsPage.findViewById(R.id.tv_big),
+            statsPage.findViewById(R.id.tv_below),
+            statsPage.findViewById(R.id.tv_line)
+        )
+        // The dim line carries its unit inline, so it has no separate view.
+        slotUnit = listOf<TextView?>(
+            statsPage.findViewById<TextView>(R.id.tv_top_unit),
+            statsPage.findViewById<TextView>(R.id.tv_big_unit),
+            statsPage.findViewById<TextView>(R.id.tv_below_unit),
+            null
+        )
+        statsPage.findViewById<View>(R.id.stats_stack).setOnClickListener {
+            if (GnssService.snapshot.running) {
+                rotation = (rotation + 1) % 4
+                render()
+            }
+        }
+        sportChip = statsPage.findViewById(R.id.btn_sport)
+        sportChip.setOnClickListener { showSportPicker() }
         note = settingsPage.findViewById(R.id.tv_note)
         startStop = statsPage.findViewById(R.id.btn_start_stop)
 
@@ -145,6 +165,11 @@ class MainActivity : Activity() {
         }
         settingsPage.findViewById<Button>(R.id.btn_alt).setOnClickListener { showAltitudeCalibration() }
 
+        sportPane = findViewById(R.id.sport)
+        sportPane.findViewById<Button>(R.id.sport_cancel).setOnClickListener {
+            sportPane.visibility = View.GONE
+        }
+
         val needed = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.BODY_SENSORS)
             .filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (needed.isNotEmpty()) requestPermissions(needed.toTypedArray(), 1)
@@ -155,6 +180,13 @@ class MainActivity : Activity() {
         if (CompanionService.running && companionUrl == null) companionUrl = CompanionService.url(this)
         GnssService.onUpdate = { handler.post { render() } }
         handler.post(ticker)
+        // A screen-on broadcast can return this task from the MCU workout display. Keep the OLED
+        // awake briefly so the runner can read or interact, then hand it back to normal timeout.
+        if (GnssService.snapshot.running) {
+            keepScreenOn(true)
+            handler.removeCallbacks(releaseScreen)
+            handler.postDelayed(releaseScreen, 10_000)
+        }
         // Warm the receiver while the app is open, so START doesn't begin with a cold chip.
         if (!GnssService.snapshot.running) send(GnssService.ACTION_STANDBY)
         populateRuns()
@@ -167,27 +199,6 @@ class MainActivity : Activity() {
         handler.removeCallbacks(releaseScreen)
         // Don't hold the GNSS chip open for an app nobody is looking at.
         if (!GnssService.snapshot.running) send(GnssService.ACTION_STANDBY_STOP)
-    }
-
-    /** Two-page indicator: the map is easy to miss without a hint that it's there. */
-    private fun buildDots(pager: androidx.viewpager.widget.ViewPager) {
-        val row = findViewById<LinearLayout>(R.id.dots)
-        val size = (6 * resources.displayMetrics.density).toInt()
-        val gap = (3 * resources.displayMetrics.density).toInt()
-        repeat(4) {
-            val dot = View(this)
-            val lp = LinearLayout.LayoutParams(size, size)
-            lp.setMargins(gap, 0, gap, 0)
-            dot.layoutParams = lp
-            dot.setBackgroundResource(R.drawable.dot)
-            row.addView(dot)
-            dotViews.add(dot)
-        }
-        fun mark(i: Int) = dotViews.forEachIndexed { idx, v -> v.alpha = if (idx == i) 1f else 0.3f }
-        mark(PAGE_STATS)
-        pager.addOnPageChangeListener(object : androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener() {
-            override fun onPageSelected(position: Int) = mark(position)
-        })
     }
 
     /**
@@ -218,11 +229,11 @@ class MainActivity : Activity() {
         val running = GnssService.snapshot.running
         if (running && !closeArmed) {
             closeArmed = true
-            closeBtn.text = "Tap again — ends run"
+            closeBtn.text = "Tap again to close"
             handler.postDelayed({
                 if (closeArmed) {
                     closeArmed = false
-                    closeBtn.text = "Close app"
+                    closeBtn.text = "Close Rumbo"
                 }
             }, 4000)
             return
@@ -266,7 +277,7 @@ class MainActivity : Activity() {
             row.findViewById<TextView>(R.id.row_stats).text =
                 "%.2f km · %s · %s".format(
                     Locale.US, r.distanceM / 1000, RunStore.fmtDuration(r.durationMs),
-                    RunStore.fmtPace(r.paceSecPerKm)
+                    RunStore.fmtRate(r.sport, r.paceSecPerKm)
                 )
             row.setOnClickListener { showSummaryFor(r.name) }
             runsList.addView(row)
@@ -279,12 +290,17 @@ class MainActivity : Activity() {
         val r = RunStore.summary(file)
         val pts = RunStore.points(file)
 
-        summary.findViewById<TextView>(R.id.sum_title).text = RunStore.fmtDate(r.startedAt)
+        summary.findViewById<TextView>(R.id.sum_title).text =
+            "${r.sport.title} · ${RunStore.fmtDate(r.startedAt)}"
         summary.findViewById<TextView>(R.id.sum_distance).text =
             "%.2f".format(Locale.US, r.distanceM / 1000)
         summary.findViewById<TextView>(R.id.sum_time).text = RunStore.fmtDuration(r.durationMs)
-        summary.findViewById<TextView>(R.id.sum_pace).text =
-            if (r.paceSecPerKm > 0) "%d:%02d".format(r.paceSecPerKm / 60, r.paceSecPerKm % 60) else "--:--"
+        // Bare "5:11" under a PACE caption is a run; a ride wants the km/h and says so.
+        summary.findViewById<TextView>(R.id.sum_pace).text = when {
+            r.paceSecPerKm <= 0 -> "--:--"
+            r.sport.paceBased -> "%d:%02d".format(r.paceSecPerKm / 60, r.paceSecPerKm % 60)
+            else -> RunStore.fmtSpeed(r.paceSecPerKm)
+        }
         summary.findViewById<TextView>(R.id.sum_hr).text =
             if (r.avgHr > 0) "♥ ${r.avgHr}" else "♥ --"
         summary.findViewById<TextView>(R.id.sum_hrmax).text =
@@ -349,6 +365,51 @@ class MainActivity : Activity() {
         summary.visibility = View.GONE
         summaryShown = false
         summary.findViewById<TrackView>(R.id.sum_map).overridePoints = null
+    }
+
+    // ---------------------------------------------------------------- sport
+
+    /**
+     * The sport picker, rebuilt each time it opens so the current sport is always the highlighted
+     * row. Rows come from [Sport.values], so a new sport is one enum entry and no UI work.
+     *
+     * Unreachable while recording, by construction: the button that opens it is the pace slot,
+     * which the pace itself occupies from START onwards. That is deliberate — the GPX header,
+     * the TCX activity type and the MCU workout type are all written at START, and changing any
+     * of them halfway through would produce a file that disagrees with itself.
+     */
+    private fun showSportPicker() {
+        val current = Sport.current(this)
+        val list = sportPane.findViewById<LinearLayout>(R.id.sport_list)
+        list.removeAllViews()
+
+        for (sport in Sport.values()) {
+            val row = Button(this).apply {
+                text = sport.title
+                textSize = 13f
+                isAllCaps = false
+                setPadding(0, 0, 0, 0)
+                stateListAnimator = null
+                gravity = Gravity.CENTER
+                if (sport == current) {
+                    setBackgroundResource(R.drawable.btn_sport)
+                    setTextColor(getColor(R.color.accent))
+                } else {
+                    setBackgroundResource(R.drawable.btn_secondary)
+                    setTextColor(getColor(R.color.text_primary))
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(36)
+                ).apply { bottomMargin = dp(6) }
+                setOnClickListener {
+                    Sport.select(this@MainActivity, sport)
+                    sportPane.visibility = View.GONE
+                    render()
+                }
+            }
+            list.addView(row)
+        }
+        sportPane.visibility = View.VISIBLE
     }
 
     // ---------------------------------------------------------------- altitude
@@ -483,6 +544,41 @@ class MainActivity : Activity() {
         startService(Intent(this, GnssService::class.java).setAction(action))
     }
 
+    /**
+     * One rotating number. [colour] overrides the slot's own colour — heart rate stays pink
+     * wherever it lands, so it is findable without reading the unit.
+     */
+    private class Metric(
+        val value: String,
+        val unit: String,
+        val colour: Int? = null,
+        val lineGlyph: String = ""
+    )
+
+    /**
+     * Places the four metrics into the four slots, offset by [rotation].
+     *
+     * Slot 3 is a single dim line rather than a number with a hanging unit, so its metric is
+     * flattened into one string; the other three keep the number centred on the axis with the
+     * unit hung off the right.
+     */
+    private fun renderSlots(metrics: List<Metric>) {
+        val slotColour = listOf(R.color.text_dim, R.color.text_primary, R.color.text_primary, R.color.text_dim)
+        for (i in slotValue.indices) {
+            val m = metrics[(i - rotation + metrics.size) % metrics.size]
+            val view = slotValue[i]
+            view.setTextColor(getColor(m.colour ?: slotColour[i]))
+            val unit = slotUnit[i]
+            if (unit == null) {
+                view.text = "${m.lineGlyph}${m.value}${if (m.unit.isEmpty()) "" else " " + m.unit}"
+            } else {
+                view.text = m.value
+                unit.text = m.unit
+                unit.setTextColor(getColor(if (m.colour != null) m.colour else R.color.text_dim))
+            }
+        }
+    }
+
     private fun render() {
         val s = GnssService.snapshot
 
@@ -516,10 +612,13 @@ class MainActivity : Activity() {
             !s.running && s.standby && s.usedInFix >= 4 -> "$accTxt · settling" to R.color.warn
             !s.running && s.standby && s.usedInFix > 0 ->
                 "acquiring · ${s.usedInFix} sats" to R.color.warn
+            !s.running && s.standby && s.visible > 0 ->
+                "searching · ${s.visible} in view" to R.color.danger
             !s.running && s.standby -> "searching…" to R.color.danger
             // Say so, rather than showing a confident "ready" over a receiver that's off.
             !s.running && s.gpsPaused -> "GPS paused · tap START" to R.color.text_dim
             !s.running -> "ready" to R.color.text_dim
+            s.usedInFix == 0 && s.visible > 0 -> "searching · ${s.visible} in view" to R.color.danger
             s.usedInFix == 0 -> "searching…" to R.color.danger
             s.usedInFix < 4 -> "acquiring · ${s.usedInFix} sats" to R.color.warn
             s.trackPoints == 0 && acc > GnssService.FIRST_POINT_ACCURACY_M ->
@@ -531,24 +630,50 @@ class MainActivity : Activity() {
         status.text = label
         status.setTextColor(getColor(colour))
 
-        distance.text = "%.2f".format(Locale.US, s.distanceMeters / 1000)
+        val sport = Sport.current(this)
+        // The sport button and the pace share the centre slot: the button before a run, the pace
+        // during one. INVISIBLE rather than GONE, so the slot keeps its height and the numbers
+        // above and below it never move.
+        sportChip.text = "${sport.title} ▾"
+        sportChip.visibility = if (s.running) View.GONE else View.VISIBLE
+        val paceVisibility = if (s.running) View.VISIBLE else View.INVISIBLE
+        slotValue[1].visibility = paceVisibility
+        slotUnit[1]?.visibility = paceVisibility
 
         // elapsedSec also ticks during standby (it's time-since-GNSS-started); a clock
         // counting up before you press START reads as a run already underway.
         val secs = if (s.running) s.elapsedSec else 0
-        time.text = if (secs >= 3600)
+        val km = s.distanceMeters / 1000
+        val moving = km > 0.05 && secs > 0
+
+        // Pace follows the sport: minutes per kilometre on foot, km/h on wheels, where a 2:00
+        // "pace" would be meaningless.
+        val rate = when {
+            !moving -> if (sport.paceBased) "--:--" else "--"
+            sport.paceBased -> {
+                val spk = secs / km
+                "%d:%02d".format((spk / 60).toInt(), (spk % 60).toInt())
+            }
+            else -> "%.1f".format(Locale.US, km / (secs / 3600.0))
+        }
+        val elapsed = if (secs >= 3600)
             "%d:%02d:%02d".format(secs / 3600, (secs % 3600) / 60, secs % 60)
         else "%d:%02d".format(secs / 60, secs % 60)
 
-        val km = s.distanceMeters / 1000
-        pace.text = if (km > 0.05 && secs > 0) {
-            val spk = secs / km
-            "%d:%02d".format((spk / 60).toInt(), (spk % 60).toInt())
-        } else "--:--"
+        val metrics = listOf(
+            Metric("%.2f".format(Locale.US, km), "km"),
+            Metric(rate, if (sport.paceBased) "/km" else "km/h"),
+            Metric(elapsed, ""),
+            Metric(
+                if (s.heartRate > 0) "${s.heartRate}" else "--", "bpm",
+                colour = R.color.hr, lineGlyph = "♥ "
+            )
+        )
+        renderSlots(metrics)
 
-        hr.text = if (s.heartRate > 0) "♥ ${s.heartRate}" else "♥ --"
-        sats.text = "◎ ${s.visible}"
         alt.text = if (s.altitudeM.isNaN()) "▲ --" else "▲ ${s.altitudeM.roundToInt()} m"
+        // The bezel rings redraw from the same snapshot: distance into the km, minutes into the hour.
+        rings.invalidate()
         trackView.invalidate()
 
         // A run just ended: show its summary once, and refresh the list behind it.
@@ -560,7 +685,7 @@ class MainActivity : Activity() {
         }
 
         val webOn = CompanionService.running
-        webBtn.text = if (webOn) "Companion: ON — tap to stop" else "Companion server"
+        webBtn.text = if (webOn) "Stop companion" else "Start companion"
 
         // The address is the whole point of the toggle, so it outranks any diagnostic note.
         val noteText = when {

@@ -19,8 +19,8 @@ android {
         applicationId "com.rubfer.rumbo"
         minSdk 26          // Wear OS 2 (your watch reports API 28 / Android 9)
         targetSdk 28       // Android 9 — stay on the pre-Q location permission model
-        versionCode 7
-        versionName "1.6"
+        versionCode 8
+        versionName "2.0"
     }
 
     signingConfigs {

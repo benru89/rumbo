@@ -9,7 +9,8 @@ https://www.reddit.com/r/TicWatch/s/XZBGb0ylMW
 
 <p align="center">
   <img src="docs/rumbo.jpeg" width="200" alt="Rumbo">
-  <img src="docs/01-stats.png" width="200" alt="Warming up">
+  <img src="docs/08-stats-2.0.png" width="200" alt="Rumbo 2.0 stats">
+  <img src="docs/09-current-2.0.png" width="200" alt="Rumbo 2.0 ready screen">
   <img src="docs/03-runs.png" width="200" alt="Route map">
   <img src="docs/04-summary.png" width="200" alt="Run summary">
 </p>

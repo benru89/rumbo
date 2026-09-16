@@ -170,7 +170,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="18dp"
         android:background="@drawable/btn_secondary"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"

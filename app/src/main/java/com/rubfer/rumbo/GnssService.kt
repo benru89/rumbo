@@ -286,10 +286,29 @@ class GnssService : Service() {
         }
     }
 
-    /** Screen state is the prime suspect for mid-session degradation — log every transition. */
+    /**
+     * Log screen transitions and bring the workout back when the OLED wakes. The MCU owns the
+     * low-power display while the panel is off, but it cannot restore our Android task when the
+     * user wakes the watch.
+     */
     private val screenReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(c: android.content.Context?, i: Intent?) {
-            event("SCREEN ${if (i?.action == Intent.ACTION_SCREEN_ON) "ON" else "OFF"} at t=${elapsed()}s")
+            val screenOn = i?.action == Intent.ACTION_SCREEN_ON
+            event("SCREEN " + (if (screenOn) "ON" else "OFF") + " at t=" + elapsed() + "s")
+            if (screenOn && snapshot.running) {
+                // Let SystemUI finish switching away from the FSTN panel before raising our task.
+                handler.postDelayed({
+                    runCatching {
+                        startActivity(
+                            Intent(this@GnssService, MainActivity::class.java).addFlags(
+                                Intent.FLAG_ACTIVITY_NEW_TASK or
+                                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                            )
+                        )
+                    }.onFailure { event("Could not restore workout UI: " + it.message) }
+                }, 300)
+            }
         }
     }
 

@@ -62,8 +62,6 @@ class MainActivity : Activity() {
     private lateinit var mapPage: View
     private lateinit var settingsPage: View
     private lateinit var trackView: TrackView
-    private val dotViews = mutableListOf<View>()
-
     private val handler = Handler(Looper.getMainLooper())
 
     private val ticker = object : Runnable {
@@ -106,8 +104,6 @@ class MainActivity : Activity() {
         }
         // Open on stats, not on page 0.
         pager.currentItem = PAGE_STATS
-        buildDots(pager)
-
         status = statsPage.findViewById(R.id.tv_status)
         alt = statsPage.findViewById(R.id.tv_alt)
         rings = statsPage.findViewById(R.id.rings)
@@ -184,6 +180,13 @@ class MainActivity : Activity() {
         if (CompanionService.running && companionUrl == null) companionUrl = CompanionService.url(this)
         GnssService.onUpdate = { handler.post { render() } }
         handler.post(ticker)
+        // A screen-on broadcast can return this task from the MCU workout display. Keep the OLED
+        // awake briefly so the runner can read or interact, then hand it back to normal timeout.
+        if (GnssService.snapshot.running) {
+            keepScreenOn(true)
+            handler.removeCallbacks(releaseScreen)
+            handler.postDelayed(releaseScreen, 10_000)
+        }
         // Warm the receiver while the app is open, so START doesn't begin with a cold chip.
         if (!GnssService.snapshot.running) send(GnssService.ACTION_STANDBY)
         populateRuns()
@@ -196,27 +199,6 @@ class MainActivity : Activity() {
         handler.removeCallbacks(releaseScreen)
         // Don't hold the GNSS chip open for an app nobody is looking at.
         if (!GnssService.snapshot.running) send(GnssService.ACTION_STANDBY_STOP)
-    }
-
-    /** Two-page indicator: the map is easy to miss without a hint that it's there. */
-    private fun buildDots(pager: androidx.viewpager.widget.ViewPager) {
-        val row = findViewById<LinearLayout>(R.id.dots)
-        val size = (6 * resources.displayMetrics.density).toInt()
-        val gap = (3 * resources.displayMetrics.density).toInt()
-        repeat(4) {
-            val dot = View(this)
-            val lp = LinearLayout.LayoutParams(size, size)
-            lp.setMargins(gap, 0, gap, 0)
-            dot.layoutParams = lp
-            dot.setBackgroundResource(R.drawable.dot)
-            row.addView(dot)
-            dotViews.add(dot)
-        }
-        fun mark(i: Int) = dotViews.forEachIndexed { idx, v -> v.alpha = if (idx == i) 1f else 0.3f }
-        mark(PAGE_STATS)
-        pager.addOnPageChangeListener(object : androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener() {
-            override fun onPageSelected(position: Int) = mark(position)
-        })
     }
 
     /**
@@ -247,11 +229,11 @@ class MainActivity : Activity() {
         val running = GnssService.snapshot.running
         if (running && !closeArmed) {
             closeArmed = true
-            closeBtn.text = "Tap again — ends run"
+            closeBtn.text = "Tap again to close"
             handler.postDelayed({
                 if (closeArmed) {
                     closeArmed = false
-                    closeBtn.text = "Close app"
+                    closeBtn.text = "Close Rumbo"
                 }
             }, 4000)
             return
@@ -703,7 +685,7 @@ class MainActivity : Activity() {
         }
 
         val webOn = CompanionService.running
-        webBtn.text = if (webOn) "Companion: ON — tap to stop" else "Companion server"
+        webBtn.text = if (webOn) "Stop companion" else "Start companion"
 
         // The address is the whole point of the toggle, so it outranks any diagnostic note.
         val noteText = when {
